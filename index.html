@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Switchy: Every phone is a camera</title>
+  <meta name="description" content="Guests scan a code and start filming. Switchy's AI cuts between their phones and sends one live stream to everyone who couldn't be there.">
+  <meta name="theme-color" content="#15161C">
+  <meta name="color-scheme" content="dark">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Switchy">
+  <meta property="og:title" content="Every phone is a camera. Switchy is the director.">
+  <meta property="og:description" content="Guests scan a code and start filming. Switchy's AI cuts between their phones and sends one live stream to everyone who couldn't be there.">
+  <!-- TODO once live: replace YOUR-SITE-URL. Social sites need the full https:// address. -->
+  <meta property="og:image" content="https://YOUR-SITE-URL/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Four phones filming a soccer game, feeding one live screen, beside the words: Every phone is a camera. Switchy is the director.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+<!-- Shared drawings. Each scene is used twice: once on its phone, once on the live screen. -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- Players: 100 units tall, feet at 0,0. Colors come from --kit, --skin, --hair, --shorts. -->
+    <g id="run" class="fig">
+      <path class="skin" stroke-width="7" d="M5-73-9-63-18-73"/>
+      <path class="skin" stroke-width="9" d="M-2-46-13-28-32-29"/>
+      <path class="boot" stroke-width="8" d="M-32-29-36-22"/>
+      <path class="skin" stroke-width="9" d="M1-46 15-29 9-5"/>
+      <path class="sock" stroke-width="9" d="M12-17 9-5"/>
+      <path class="boot" stroke-width="8" d="M9-4 17-3"/>
+      <path class="shorts" stroke-width="15" d="M-1-49-8-38M1-49 9-37"/>
+      <path class="kit" stroke-width="20" d="M0-54 6-72"/>
+      <path class="skin" stroke-width="7" d="M8-74 15-60 29-65"/>
+      <path class="kit" stroke-width="10" d="M8-74 13-64"/>
+      <circle class="face" cx="13" cy="-93" r="9"/>
+      <path class="hair" d="M3-92a10 10 0 0 1 19-6c-6 0-9 1-11 5l-3 5c-3 0-5-2-5-4z"/>
+    </g>
+    <g id="kick" class="fig">
+      <path class="skin" stroke-width="7" d="M-6-73-21-64-34-73"/>
+      <path class="skin" stroke-width="9" d="M-4-46-6-24-13-5"/>
+      <path class="sock" stroke-width="9" d="M-9-17-13-5"/>
+      <path class="boot" stroke-width="8" d="M-13-4-5-3"/>
+      <path class="skin" stroke-width="9" d="M0-46 18-36 33-20"/>
+      <path class="sock" stroke-width="9" d="M25-29 33-20"/>
+      <path class="boot" stroke-width="8" d="M34-19 42-25"/>
+      <path class="shorts" stroke-width="15" d="M-3-49-5-38M-2-49 9-41"/>
+      <path class="kit" stroke-width="20" d="M-3-54-6-72"/>
+      <path class="skin" stroke-width="7" d="M-3-73 11-65 21-77"/>
+      <path class="kit" stroke-width="10" d="M-3-74 6-68"/>
+      <circle class="face" cx="-3" cy="-93" r="9"/>
+      <path class="hair" d="M-13-92a10 10 0 0 1 19-6c-6 0-9 1-11 5l-3 5c-3 0-5-2-5-4z"/>
+    </g>
+    <g id="keep" class="fig">
+      <path class="skin" stroke-width="9" d="M-5-45-14-25-14-5M5-45 14-25 14-5"/>
+      <path class="sock" stroke-width="9" d="M-14-18-14-5M14-18 14-5"/>
+      <path class="boot" stroke-width="8" d="M-14-3-19-3M14-3 19-3"/>
+      <path class="shorts" stroke-width="15" d="M-4-48-9-37M4-48 9-37"/>
+      <path class="kit" stroke-width="22" d="M0-54V-71"/>
+      <path class="kit" stroke-width="9" d="M-7-73-24-65-32-77M7-73 24-65 32-77"/>
+      <circle cx="-34" cy="-81" r="6" fill="#F6F5F1"/><circle cx="34" cy="-81" r="6" fill="#F6F5F1"/>
+      <circle class="face" cx="0" cy="-93" r="9"/>
+      <path class="hair" d="M-10-91a10 10 0 0 1 20 0c0 6-4 7-10 7s-10-1-10-7z"/>
+    </g>
+    <g id="ball">
+      <circle r="10" fill="#F6F5F1"/>
+      <path fill="#23252E" d="M0-4.200 4-1.300 2.500 3.400H-2.500L-4-1.300zM-3.400-9.400Q0-10.600 3.400-9.400L0-7zM9.900-1.500Q10 2.500 7.900 6.100L6.900 2zM-9.900-1.500Q-10 2.500-7.900 6.100L-6.900 2zM-3.500 9.400Q0 10.600 3.500 9.400L2.200 7.200H-2.200z"/>
+    </g>
+    <pattern id="net" width="9" height="9" patternUnits="userSpaceOnUse">
+      <path d="M0 0 9 9M9 0 0 9" stroke="#F6F5F1" stroke-width=".7" fill="none"/>
+    </pattern>
+    <pattern id="net-small" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 0H4M0 0V4" stroke="#F6F5F1" stroke-width=".5" fill="none"/>
+    </pattern>
+
+    <!-- 1. From the sideline -->
+    <symbol id="scene-1" viewBox="0 0 320 180">
+      <path fill="#B9DDE0" d="M0 0H320V70H0z"/>
+      <path fill="#7FB3A6" d="M0 44Q30 26 62 40T128 34T196 40T258 30T320 42V70H0z"/>
+      <path fill="#2C6350" d="M0 56Q18 38 40 50T84 48T130 53T176 46T226 53T272 46T320 54V70H0z"/>
+      <path fill="#3F9160" d="M0 62H320V180H0z"/>
+      <path fill="#4BA06C" d="M20 62H64L24 180H-46zM108 62H152L142 180H82zM196 62H240L262 180H202zM284 62H328L390 180H322z"/>
+      <g fill="none" stroke="#F6F5F1" stroke-width="1.600" opacity=".85">
+        <path d="M0 70H262L306 168H0M44 70 0 156M266 80H208L228 146H296"/>
+        <path d="M208 98A20 17 0 0 0 220 128"/>
+      </g>
+      <path fill="url(#net-small)" opacity=".8" d="M273 66 287 88V128L304 122V92L288 70z"/>
+      <path fill="none" stroke="#F6F5F1" stroke-width="2.600" stroke-linejoin="round" d="M273 97V65L288 88V130"/>
+      <use href="#run" class="blue s3" transform="translate(66 96) scale(.27)"/>
+      <use href="#run" class="tiger s2" transform="translate(136 102) scale(.3)"/>
+      <use href="#run" class="blue s1" transform="translate(98 150) scale(.42)"/>
+      <use href="#keep" class="keeper s2 sway" transform="translate(272 122) scale(.34)"/>
+      <use href="#run" class="blue s2" transform="translate(178 114) scale(.33)"/>
+      <use href="#kick" class="tiger s3" transform="translate(196 142) scale(.42)"/>
+      <g class="shot"><use href="#ball" transform="translate(228 122) scale(.38)"/></g>
+    </symbol>
+
+    <!-- 2. Behind the goal -->
+    <symbol id="scene-2" viewBox="0 0 320 180">
+      <path fill="#B9DDE0" d="M0 0H320V70H0z"/>
+      <path fill="#7FB3A6" d="M0 40Q34 22 70 38T150 32T230 38T320 28V70H0z"/>
+      <path fill="#2C6350" d="M0 54Q24 36 52 48T112 46T170 51T228 44T282 51T320 47V70H0z"/>
+      <path fill="#3F9160" d="M0 62H320V180H0z"/>
+      <path fill="#4BA06C" d="M0 72H320V84H0zM0 100H320V122H0zM0 150H320V180H0z"/>
+      <g fill="none" stroke="#F6F5F1" stroke-width="1.800" opacity=".85">
+        <path d="M0 152H320M10 152 58 96H262L310 152M128 96A34 9 0 0 1 192 96"/>
+      </g>
+      <use href="#run" class="blue s3" transform="translate(96 90) scale(.3)"/>
+      <use href="#run" class="tiger s2" transform="translate(262 100) scale(-.36 .36)"/>
+      <use href="#kick" class="tiger s3" transform="translate(214 116) scale(-.5 .5)"/>
+      <use href="#run" class="blue s2" transform="translate(238 120) scale(-.48 .48)"/>
+      <g class="shot"><use href="#ball" transform="translate(180 84) scale(.75)"/></g>
+      <use href="#keep" class="keeper s2 sway" transform="translate(122 158) scale(1.080)"/>
+      <path fill="url(#net)" opacity=".42" d="M0 0H320V180H0z"/>
+      <path fill="none" stroke="#F6F5F1" stroke-width="7" stroke-linejoin="round" d="M30 156V20H290V156"/>
+    </symbol>
+
+    <!-- 3. Ground level -->
+    <symbol id="scene-3" viewBox="0 0 320 180">
+      <path fill="#B9DDE0" d="M0 0H320V130H0z"/>
+      <path fill="#7FB3A6" d="M0 88Q40 58 84 82T176 74T250 80T320 66V130H0z"/>
+      <path fill="#2C6350" d="M0 108Q26 82 62 98T138 95T204 101T268 92T320 98V130H0z"/>
+      <path fill="#3F9160" d="M0 116H320V180H0z"/>
+      <path fill="#4BA06C" d="M0 128H320V142H0z"/>
+      <path fill="#F6F5F1" opacity=".85" d="M0 121H320V122.500H0z"/>
+      <path fill="url(#net-small)" opacity=".8" d="M232 72H308V121H232z"/>
+      <path fill="none" stroke="#F6F5F1" stroke-width="3" stroke-linejoin="round" d="M232 122V72H308V122"/>
+      <use href="#keep" class="keeper s2 sway" transform="translate(268 125) scale(.4)"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="52" cy="163" rx="42" ry="6" fill="#2C6350" opacity=".6"/>
+        <path stroke="#7A4A2B" stroke-width="30" d="M40-14 48 62"/>
+        <path stroke="#F2B33D" stroke-width="25" d="M48 72 34 140"/>
+        <path stroke="#23252E" stroke-width="19" d="M34 151 64 154"/>
+        <path stroke="#8E5833" stroke-width="32" d="M66-14 108 46"/>
+        <path stroke="#F2B33D" stroke-width="25" d="M113 58 136 108"/>
+        <path stroke="#F6F5F1" stroke-width="25" stroke-linecap="butt" d="M115 63 118 69"/>
+        <path stroke="#23252E" stroke-width="19" d="M141 119 168 123"/>
+        <path stroke="#F6F5F1" stroke-width="3" d="M148 113 151 122M156 114 159 123"/>
+        <path stroke="#23252E" stroke-width="48" stroke-linecap="butt" d="M36-10 40 18M62-16 82 14"/>
+      </g>
+      <ellipse cx="212" cy="164" rx="32" ry="5" fill="#2C6350" opacity=".6"/>
+      <g class="shot"><use href="#ball" transform="translate(210 136) rotate(18) scale(2.700)"/></g>
+      <path fill="#347D52" transform="scale(1.2 1)" d="M0 180V166l5 8 4-13 5 13 6-10 4 10 7-14 4 14 7-9 5 9 5-13 6 13 6-8 5 8 6-12 5 12 7-9 4 9 6-14 5 14 6-8 6 8 5-12 6 12 6-10 5 10 6-13 5 13 7-8 5 8 5-12 6 12 6-9 6 9 5-14 5 14 7-9 5 9 6-12 5 12 6-8 6 8 5-13 6 13 6-10 5 10 6-12 6 12 5-8 6 8V180z"/>
+    </symbol>
+
+    <!-- 4. From the crowd, on the far side -->
+    <symbol id="scene-4" viewBox="0 0 320 180">
+      <path fill="#B9DDE0" d="M0 0H320V40H0z"/>
+      <path fill="#2C6350" d="M0 24Q24 8 54 20T116 17T176 23T232 15T284 22T320 16V44H0z"/>
+      <path fill="#3F9160" d="M0 34H320V180H0z"/>
+      <path fill="#4BA06C" d="M-8 34H36L-22 180H-92zM80 34H124L98 180H38zM168 34H212L218 180H158zM256 34H300L338 180H278z"/>
+      <g fill="none" stroke="#F6F5F1" stroke-width="1.600" opacity=".85">
+        <path d="M320 42H62L6 146H320M56 53H120L96 124H18M120 72A22 18 0 0 1 108 106"/>
+      </g>
+      <path fill="url(#net-small)" opacity=".8" d="M51 32 32 54V102L14 96V60L36 36z"/>
+      <path fill="none" stroke="#F6F5F1" stroke-width="2.800" stroke-linejoin="round" d="M51 66V31L32 55V102"/>
+      <use href="#keep" class="keeper s2 sway" transform="translate(54 92) scale(.36)"/>
+      <use href="#run" class="blue s2" transform="translate(166 82) scale(-.36 .36)"/>
+      <use href="#kick" class="tiger s3" transform="translate(140 104) scale(-.44 .44)"/>
+      <use href="#run" class="tiger s2" transform="translate(214 92) scale(-.4 .4)"/>
+      <use href="#run" class="blue s1" transform="translate(262 74) scale(-.34 .34)"/>
+      <g class="shot"><use href="#ball" transform="translate(98 80) scale(.42)"/></g>
+      <g stroke-linecap="round" stroke-linejoin="round">
+        <path fill="none" stroke="#8E5833" stroke-width="11" d="M196 176 184 142 190 112M246 176 260 142 254 112"/>
+        <path fill="#F2B33D" d="M182 100H262V115H182z"/>
+        <path fill="#23252E" d="M196 100h9v15h-9zM217 100h9v15h-9zM238 100h9v15h-9z"/>
+        <path fill="#1F4F5C" d="M188 180Q190 160 221 160T254 180z"/>
+        <circle cx="221" cy="146" r="16" fill="#2A1C16"/>
+        <path fill="#D8D3C5" d="M18 180Q22 158 56 158T94 180z"/>
+        <circle cx="56" cy="143" r="17" fill="#6B4226"/>
+        <path fill="#28455E" d="M100 180Q104 166 132 166T164 180z"/>
+        <circle cx="132" cy="154" r="14" fill="#C99A5B"/>
+        <path fill="#33363F" d="M116 151a16 15 0 0 1 32 0z"/>
+        <path fill="#5B6B4A" d="M268 180Q272 162 300 162T336 180z"/>
+        <circle cx="300" cy="148" r="16" fill="#3A2A20"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="#main" aria-label="Switchy, back to top"><img src="assets/logo/switchy-logo-on-dark.svg" alt="" width="130" height="30"></a>
+    <a class="btn btn-small" href="#early-access" data-signup>Get early access</a>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <section class="hero wrap">
+    <h1><span>Every phone is a camera.</span> <span>Switchy is the director.</span></h1>
+    <div class="hero-copy">
+      <p class="lead">Guests scan a code and start filming. Switchy's AI cuts between their phones and sends one live stream to everyone who couldn't be there.</p>
+      <a class="btn" href="#early-access" data-signup>Get early access</a>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="phones" aria-hidden="true">
+        <div class="phone is-active"><i class="dot"></i><div class="view"><svg><use href="#scene-1"/></svg></div></div>
+        <div class="phone"><i class="dot"></i><div class="view"><svg><use href="#scene-2"/></svg></div></div>
+        <div class="phone"><i class="dot"></i><div class="view"><svg><use href="#scene-3"/></svg></div></div>
+        <div class="phone"><i class="dot"></i><div class="view"><svg><use href="#scene-4"/></svg></div></div>
+      </div>
+      <svg class="wires" viewBox="0 0 80 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="is-active" d="M0 11C46 11 34 50 80 50"/>
+        <path d="M0 37C46 37 34 50 80 50"/>
+        <path d="M0 63C46 63 34 50 80 50"/>
+        <path d="M0 89C46 89 34 50 80 50"/>
+      </svg>
+      <div class="screen">
+        <div class="screen-views" role="img" aria-label="Four phones film the same soccer game from different spots. One large live screen cuts from phone to phone.">
+          <div class="view is-active"><svg><use href="#scene-1"/></svg></div>
+          <div class="view"><svg><use href="#scene-2"/></svg></div>
+          <div class="view"><svg><use href="#scene-3"/></svg></div>
+          <div class="view"><svg><use href="#scene-4"/></svg></div>
+          <span class="live"><i class="dot"></i>Live</span>
+          <span class="bug"><b class="swatch tiger-bg"></b>Tigers <strong>1</strong><span class="bug-dash"></span><strong>1</strong> Lions<b class="swatch blue-bg"></b></span>
+        </div>
+        <button class="pause" type="button" aria-label="Pause animations" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="how wrap" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <ol class="steps">
+      <li><h3><span class="num">1</span>Scan</h3><p>Guests open the camera from a QR code. No app to install.</p></li>
+      <li><h3><span class="num">2</span>Film</h3><p>Everyone shoots from where they're standing.</p></li>
+      <li><h3><span class="num">3</span>Watch</h3><p>Family and friends open one link and see the best view.</p></li>
+    </ol>
+  </section>
+
+  <section class="features wrap" aria-labelledby="features-title">
+    <h2 id="features-title">A whole production crew, minus the crew.</h2>
+
+    <div class="big">
+      <article class="card">
+        <div class="art">
+          <svg class="pitch" viewBox="0 0 480 280" role="img" aria-label="A soccer field from above. As the ball moves, the nearest phone becomes the live camera.">
+            <g fill="none" stroke="#F6F5F1" stroke-opacity=".3" stroke-width="2">
+              <rect x="50" y="42" width="380" height="196" rx="3"/>
+              <path d="M240 42V238M50 92H104V188H50M430 92H376V188H430M50 118H38V162H50M430 118H442V162H430"/>
+              <circle cx="240" cy="140" r="34"/>
+            </g>
+            <g transform="translate(78 256) rotate(-49)"><path class="cone" d="M8 0 128-46V46z"/><rect class="cam" x="-7" y="-14" width="13" height="28" rx="4"/><g class="on on-1"><path class="cone-on" d="M8 0 128-46V46z"/><rect class="cam-on" x="-7" y="-14" width="13" height="28" rx="4"/></g></g>
+            <g transform="translate(190 24) rotate(66)"><path class="cone" d="M8 0 128-46V46z"/><rect class="cam" x="-7" y="-14" width="13" height="28" rx="4"/><g class="on on-2"><path class="cone-on" d="M8 0 128-46V46z"/><rect class="cam-on" x="-7" y="-14" width="13" height="28" rx="4"/></g></g>
+            <g transform="translate(436 28) rotate(135)"><path class="cone" d="M8 0 128-46V46z"/><rect class="cam" x="-7" y="-14" width="13" height="28" rx="4"/><g class="on on-3"><path class="cone-on" d="M8 0 128-46V46z"/><rect class="cam-on" x="-7" y="-14" width="13" height="28" rx="4"/></g></g>
+            <g transform="translate(366 258) rotate(-122)"><path class="cone" d="M8 0 128-46V46z"/><rect class="cam" x="-7" y="-14" width="13" height="28" rx="4"/><g class="on on-4"><path class="cone-on" d="M8 0 128-46V46z"/><rect class="cam-on" x="-7" y="-14" width="13" height="28" rx="4"/></g></g>
+            <g class="roll"><use href="#ball"/></g>
+          </svg>
+        </div>
+        <h3>AI director</h3>
+        <p>Picks the best angle as the action moves.</p>
+      </article>
+
+      <article class="card">
+        <div class="art score" role="img" aria-label="Someone calls out: Two one, Tigers! The scoreboard changes from 1-1 to 2-1.">
+          <div class="call">
+            <svg class="caller" viewBox="0 0 80 80"><path fill="#F2B33D" d="M4 80Q8 54 40 54T76 80z"/><circle cx="40" cy="32" r="20" fill="#8E5833"/><path fill="#2A1C16" d="M19 32a21 21 0 0 1 40-9c-12 0-22 0-27 5-3 3-4 9-7 13-4-1-6-5-6-9z"/><ellipse cx="53" cy="40" rx="4" ry="5" fill="#2A1C16"/></svg>
+            <span class="bubble">Two one, Tigers!</span>
+          </div>
+          <div class="board">
+            <span class="team"><b class="swatch tiger-bg"></b>Tigers</span>
+            <span class="digit"><span class="reel"><span>1</span><span>2</span></span></span>
+            <span class="digit"><span>1</span></span>
+            <span class="team">Lions<b class="swatch blue-bg"></b></span>
+          </div>
+        </div>
+        <h3>Say the score</h3>
+        <p>One person calls out the score and the scoreboard updates itself.</p>
+      </article>
+    </div>
+
+    <div class="small">
+      <article><h3>One clean soundtrack</h3><p>Switchy finds the best audio and sticks with it, so the sound doesn't jump with every cut.</p></article>
+      <article><h3>Side by side</h3><p>Show two or more angles at once when one isn't enough.</p></article>
+      <article><h3>Graphics that fit</h3><p>Team names, colors and titles made for your event.</p></article>
+      <article><h3>You have the final cut</h3><p>Take over from the AI any time and choose the shot yourself.</p></article>
+    </div>
+  </section>
+
+  <section class="made wrap" aria-labelledby="made-title">
+    <h2 id="made-title">Made for</h2>
+    <ul>
+      <li>Kids' soccer</li>
+      <li>Tournaments</li>
+      <li>Weddings</li>
+      <li>Parties</li>
+      <li>Parades</li>
+    </ul>
+  </section>
+
+  <section class="closing" id="early-access" aria-labelledby="closing-title">
+    <div class="wrap">
+      <h2 id="closing-title">Your next event deserves a director.</h2>
+      <p class="lead">Switchy is in development. Join the list to be among the first to try it.</p>
+      <a class="btn" href="#early-access" data-signup>Get early access</a>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap site-footer">
+  <img src="assets/logo/switchy-mark-on-dark.svg" alt="" width="28" height="28">
+  <span>Switchy</span>
+  <span class="year" id="year">2026</span>
+</footer>
+
+</body>
+</html>
